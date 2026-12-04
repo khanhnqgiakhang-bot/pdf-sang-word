@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv*/
+.venv_paddle/
+
+# Build & phát hành (file cài đặt tải lên GitHub Releases, không commit)
+Installer/
+dist/
+build/app.ico
+
+# Tài liệu cá nhân / file kết quả
+*.pdf
+*.docx
+*.zip
+*.part
+*.log

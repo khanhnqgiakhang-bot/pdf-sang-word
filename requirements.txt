@@ -1,0 +1,11 @@
+# Chạy ứng dụng
+pdf2docx==0.5.13
+PyMuPDF
+python-docx
+pytesseract
+Pillow
+opencv-python-headless==5.1.0.95
+numpy
+
+# Đóng gói bộ cài
+PyInstaller
