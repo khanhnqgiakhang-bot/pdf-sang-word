@@ -28,7 +28,7 @@ ArchitecturesInstallIn64BitMode=x64
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 CloseApplications=yes
-RestartApplications=yes
+RestartApplications=no
 
 [Tasks]
 Name: desktopicon; Description: "Tạo biểu tượng trên màn hình"; Flags: unchecked
@@ -41,4 +41,4 @@ Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#ExeName}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#ExeName}"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\{#ExeName}"; Description: "Chạy PDF sang Word ngay"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#ExeName}"; Description: "Chạy PDF sang Word ngay"; Flags: nowait postinstall

@@ -646,7 +646,7 @@ class App:
         detail = f"Bản hiện tại: {APP_VERSION}\nBản mới: {info.version}"
         if notes:
             detail += f"\n\n{notes}"
-        detail += "\n\nCập nhật ngay? Ứng dụng sẽ tải bộ cài, cài bản mới rồi tự đóng."
+        detail += "\n\nCập nhật ngay? Ứng dụng sẽ tải bộ cài, cài bản mới rồi tự đóng và mở lại."
         if messagebox.askyesno("Có bản cập nhật", detail):
             self._log(f"Đang tải bản cập nhật {info.version}...")
             threading.Thread(
@@ -712,7 +712,7 @@ class App:
         self._log(f"Đã tải xong. Đang chạy bộ cài {installer.name}...", "ok")
         try:
             subprocess.Popen(
-                [str(installer), "/SILENT", "/CLOSEAPPLICATIONS", "/RESTARTAPPLICATIONS"],
+                [str(installer), "/SILENT", "/CLOSEAPPLICATIONS"],
                 close_fds=True,
             )
         except Exception as exc:

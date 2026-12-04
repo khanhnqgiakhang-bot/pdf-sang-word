@@ -32,7 +32,7 @@ Khi chạy từ mã nguồn, tính năng tự cập nhật **không chạy** (ch
 1. Khi mở bản cài, app gọi GitHub API `releases/latest` của repo này.
 2. So sánh `tag_name` với `APP_VERSION` trong `version.py`.
 3. Nếu mới hơn, hiện hộp thoại xác nhận.
-4. Đồng ý → tải file `.exe` trong release về thư mục tạm, chạy bộ cài ở chế độ `/SILENT /CLOSEAPPLICATIONS /RESTARTAPPLICATIONS`, app tự đóng để thay file và mở lại sau khi cài.
+4. Đồng ý → tải file `.exe` trong release về thư mục tạm, chạy bộ cài ở chế độ `/SILENT /CLOSEAPPLICATIONS`, app tự đóng để thay file; mục `[Run]` của bộ cài tự mở lại app sau khi cài xong.
 
 Repo phải **public** để tải release không cần token. File cài đặt phải là asset `.exe` (ưu tiên tên có chữ `setup`) trong release mới nhất.
 
