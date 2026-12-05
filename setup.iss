@@ -41,4 +41,4 @@ Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#ExeName}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#ExeName}"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\{#ExeName}"; Description: "Chạy PDF sang Word ngay"; Flags: nowait postinstall
+Filename: "{app}\{#ExeName}"; Description: "Chạy PDF sang Word ngay"; Flags: nowait
