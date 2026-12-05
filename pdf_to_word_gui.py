@@ -552,6 +552,7 @@ class App:
         self.update_info: updater.UpdateInfo | None = None
         self.update_prompted = False
         self.update_prompt_pending = False
+        self.update_ready_pending: Path | None = None
         self.update_window: tk.Toplevel | None = None
         self.update_bar: ttk.Progressbar | None = None
         self.update_label: tk.StringVar | None = None
@@ -709,6 +710,13 @@ class App:
         if self.update_window is not None:
             self.update_window.destroy()
             self.update_window = None
+        if self.running:
+            # Không đóng app giữa lúc chuyển PDF; cài ngay sau khi xong.
+            self.update_ready_pending = installer
+            self._log(
+                "Đã tải xong bản cập nhật; sẽ cài sau khi chuyển PDF xong.", "ok"
+            )
+            return False
         self._log(f"Đã tải xong. Đang chạy bộ cài {installer.name}...", "ok")
         try:
             subprocess.Popen(
@@ -870,6 +878,11 @@ class App:
                 self.convert_btn.config(state="normal")
                 self.cancel_btn.config(state="disabled")
                 self._log("Đã hủy." if tag == "CANCELLED" else "Hoàn tất.", "ok")
+                if self.update_ready_pending is not None:
+                    installer = self.update_ready_pending
+                    self.update_ready_pending = None
+                    if self._finish_update(installer):
+                        return
                 if self.update_prompt_pending:
                     self.update_prompt_pending = False
                     self.root.after(200, self._prompt_update)
