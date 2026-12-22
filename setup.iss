@@ -1,5 +1,5 @@
 #define AppName "PDF sang Word"
-#define AppVersion "1.1.0"
+#define AppVersion "1.2.0"
 #define ExeName "PDF_to_Word.exe"
 
 [Setup]
@@ -13,8 +13,8 @@ VersionInfoCompany=Máy tính gia khang
 VersionInfoDescription=Chuyển PDF sang Word (Khanhnq)
 VersionInfoCopyright=© 2026 Khanhnq - Máy tính gia khang - SDT 0362102648
 VersionInfoProductName=PDF sang Word
-VersionInfoProductVersion=1.1.0.0
-VersionInfoVersion=1.1.0.0
+VersionInfoProductVersion=1.2.0.0
+VersionInfoVersion=1.2.0.0
 DefaultDirName={localappdata}\Programs\PDF sang Word
 DefaultGroupName={#AppName}
 OutputDir={#OutputDir}

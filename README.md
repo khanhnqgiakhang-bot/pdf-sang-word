@@ -10,6 +10,7 @@ Công cụ Windows (tkinter) chuyển PDF sang DOCX, xử lý được **PDF có
   - **Dễ chỉnh sửa**: gộp dòng thành đoạn văn thường, dễ sửa trong Word.
 - Nhận bảng, gộp ô, đọc lại từng ô bằng OCR; giữ tiếng Việt có dấu (chuẩn hóa NFC).
 - **Tự kiểm tra cập nhật khi mở ứng dụng**: có bản mới trên GitHub Releases thì hỏi người dùng, tải bộ cài và cập nhật tại chỗ.
+- **Hỏi mở kết quả sau khi chuyển xong**: một file thì mở ngay bằng Word, nhiều file thì mở thư mục chứa các file DOCX.
 - Bản cài đặt cố định cấu hình: Dễ chỉnh sửa • Tesseract • 300 DPI • Tiếng Việt (giữ dấu).
 
 ## Yêu cầu

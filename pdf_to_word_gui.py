@@ -545,6 +545,7 @@ class App:
         self.root.minsize(560, 420)
 
         self.files: list[Path] = []
+        self.last_outputs: list[Path] = []
         self.running = False
         self.cancel_event = threading.Event()
         self.q: queue.Queue[tuple[str, str]] = queue.Queue()
@@ -737,6 +738,33 @@ class App:
         self._log(f"LỖI cập nhật: {message}", "err")
         messagebox.showerror("Lỗi cập nhật", f"Không tải/cài được bản mới:\n{message}")
 
+    def _offer_open_outputs(self) -> None:
+        """Hỏi mở file Word (1 file) hoặc thư mục chứa file (nhiều file)."""
+        outputs = [p for p in self.last_outputs if p.exists()]
+        if not outputs or self.running:
+            return
+        if len(outputs) == 1:
+            target = outputs[0]
+            title = "Mở file Word"
+            question = f"Đã chuyển xong:\n{target.name}\n\nMở file Word ngay?"
+        else:
+            target = outputs[0].parent
+            title = "Mở thư mục"
+            question = (
+                f"Đã chuyển xong {len(outputs)} file Word.\n\n"
+                "Mở thư mục chứa các file này?"
+            )
+        if not messagebox.askyesno(title, question):
+            return
+        try:
+            os.startfile(str(target))
+        except OSError as exc:
+            messagebox.showerror(
+                "Không mở được", f"Không mở được:\n{target}\n\n{exc}"
+            )
+            return
+        self._log(f"Đã mở: {target}", "ok")
+
     def _log(self, text: str, level: str = "info") -> None:
         self.q.put((level, text))
 
@@ -802,6 +830,7 @@ class App:
 
         self.running = True
         self.cancel_event.clear()
+        self.last_outputs = []
         self.convert_btn.config(state="disabled")
         self.cancel_btn.config(state="normal")
         self.progress["maximum"] = max(1, total_pages)
@@ -854,6 +883,7 @@ class App:
                         progress, self.cancel_event, self._log,
                     )
                 done_pages += count
+                self.last_outputs.append(out_path)
                 self._log(f"Xong: {out_path}", "ok")
             except InterruptedError:
                 self.q.put(("CANCELLED", ""))
@@ -886,6 +916,8 @@ class App:
                 if self.update_prompt_pending:
                     self.update_prompt_pending = False
                     self.root.after(200, self._prompt_update)
+                if tag == "DONE" and self.last_outputs:
+                    self.root.after(250, self._offer_open_outputs)
             elif tag == "UPDATE_AVAILABLE":
                 self._prompt_update()
             elif tag == "UPDATE_PROGRESS":
