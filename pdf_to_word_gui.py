@@ -49,6 +49,7 @@ OCR_LANG = "vie+eng"
 OCR_LANGS = ("vie+eng", "vie", "eng+vie", "vie (giữ dấu)")
 BACKENDS = ("Tesseract", "PaddleOCR", "EasyOCR")
 OCR_DPI = 300
+LOW_SCAN_DPI = 150  # ảnh gốc dưới mức này: phóng bicubic + cảnh báo
 PADDLE_TIER = "small"
 DPI_CHOICES = ("200", "300")
 TEXT_CHARS_PER_PAGE = 50
@@ -259,6 +260,57 @@ def _render_dpi(doc, flags: list[bool], dpi: int, log=None) -> int:
             log(f"Ảnh gốc {native:.0f} dpi → render {chosen} dpi", "info")
         return chosen
     return dpi
+
+
+def _low_scan_dpi(page) -> int | None:
+    """DPI thật nếu trang scan có ảnh gốc dưới LOW_SCAN_DPI, ngược lại None.
+
+    Tính theo khung đặt ảnh chứ không theo cả trang (ảnh nhỏ trên trang lớn không
+    phải là ảnh mờ). PDF nhiều lớp (nền thô + mặt nạ chữ nét) không bị coi là mờ.
+    """
+    try:
+        infos = [i for i in page.get_image_info() if i["width"] > 0 and i["height"] > 0]
+        areas = [abs(pymupdf.Rect(i["bbox"]) & page.rect) for i in infos]
+        if not infos or sum(areas) < 0.5 * abs(page.rect):
+            return None
+        biggest = max(areas)
+        dpi = 0.0
+        for info, area in zip(infos, areas):
+            if area < 0.5 * biggest:
+                continue
+            box = pymupdf.Rect(info["bbox"])
+            dpi = max(dpi, max(info["width"], info["height"]) * 72 / max(box.width, box.height))
+        # Mặt nạ chữ (stencil/SMask) không có trong get_image_info.
+        long_in = max(page.rect.width, page.rect.height) / 72
+        for item in page.get_images(full=True):
+            sides = [item[2], item[3]]
+            if item[1]:
+                for key in ("Width", "Height"):
+                    kind, value = page.parent.xref_get_key(item[1], key)
+                    if kind == "int":
+                        sides.append(int(value))
+            dpi = max(dpi, max(sides) / long_in)
+    except Exception:
+        return None
+    return round(dpi) if 0 < round(dpi) < LOW_SCAN_DPI else None
+
+
+def _render_page(page, scale: float, colorspace, low_dpi: int | None = None) -> Image.Image:
+    """Render trang; ảnh gốc mờ thì render đúng DPI gốc rồi phóng bicubic.
+
+    Để PyMuPDF tự phóng ảnh 72–120 dpi làm rụng dấu tiếng Việt nhiều hơn hẳn.
+    """
+    mode = "L" if colorspace.n == 1 else "RGB"
+    base = low_dpi / 72 if low_dpi else scale
+    pix = page.get_pixmap(matrix=pymupdf.Matrix(base, base), colorspace=colorspace)
+    image = Image.frombytes(mode, (pix.width, pix.height), pix.samples)
+    if not low_dpi:
+        return image
+    target = (page.rect * pymupdf.Matrix(scale, scale)).irect
+    array = cv2.resize(
+        np.array(image), (target.width, target.height), interpolation=cv2.INTER_CUBIC
+    )
+    return Image.fromarray(array)
 
 
 def _projection_skew(gray: np.ndarray) -> float | None:
@@ -478,6 +530,15 @@ def convert_scanned_pdf(
         flags = page_flags or [True] * doc.page_count
         dpi = _render_dpi(doc, flags, dpi, log)
         scale = dpi / 72
+        low_dpis = [_low_scan_dpi(page) if flags[i] else None for i, page in enumerate(doc)]
+        if log is not None and any(low_dpis):
+            numbers = [i + 1 for i, value in enumerate(low_dpis) if value]
+            shown = ", ".join(map(str, numbers[:10])) + (", ..." if len(numbers) > 10 else "")
+            log(
+                f"CẢNH BÁO: ảnh gốc mờ, chỉ {min(v for v in low_dpis if v)} dpi "
+                f"(trang {shown}) → chữ dễ sai, nên scan lại ở 300 dpi.",
+                "err",
+            )
         for index, page in enumerate(doc):
             if cancel is not None and cancel.is_set():
                 raise InterruptedError("Đã hủy.")
@@ -485,8 +546,7 @@ def convert_scanned_pdf(
                 words = words_from_pdf_text(page, scale)
                 color_pages.append(None)
             else:
-                pix = page.get_pixmap(matrix=pymupdf.Matrix(scale, scale), colorspace=pymupdf.csGRAY)
-                gray_raw = Image.frombytes("L", (pix.width, pix.height), pix.samples)
+                gray_raw = _render_page(page, scale, pymupdf.csGRAY, low_dpis[index])
                 rotate, skew, center = _rotation_params(gray_raw)
                 image = _apply_rotation(gray_raw, rotate, skew, center)
                 # Xóa nét kẻ bảng trước khi OCR (psm 3 bỏ trang nếu có lưới),
@@ -507,10 +567,7 @@ def convert_scanned_pdf(
                     words = refine_low_conf(words, ocr_image, lang)
                 # Luôn render ảnh màu: build_docx cần nó để tìm lưới bảng thật,
                 # dù chế độ flow không vẽ overlay ảnh.
-                color = page.get_pixmap(
-                    matrix=pymupdf.Matrix(scale, scale), colorspace=pymupdf.csRGB
-                )
-                color_raw = Image.frombytes("RGB", (color.width, color.height), color.samples)
+                color_raw = _render_page(page, scale, pymupdf.csRGB, low_dpis[index])
                 color_pages.append(_apply_rotation(color_raw, rotate, skew, center))
             pages.append(words)
             widths.append(float(page.rect.width * scale))

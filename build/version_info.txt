@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 VSVersionInfo(
   ffi=FixedFileInfo(
-    filevers=(1, 2, 0, 0),
-    prodvers=(1, 2, 0, 0),
+    filevers=(1, 2, 1, 0),
+    prodvers=(1, 2, 1, 0),
     mask=0x3f,
     flags=0x0,
     OS=0x40004,
@@ -17,12 +17,12 @@ VSVersionInfo(
         [
           StringStruct('CompanyName', 'Máy tính gia khang'),
           StringStruct('FileDescription', 'Chuyển PDF sang Word'),
-          StringStruct('FileVersion', '1.2.0.0'),
+          StringStruct('FileVersion', '1.2.1.0'),
           StringStruct('InternalName', 'PDF_to_Word'),
           StringStruct('LegalCopyright', '© 2026 Khanhnq - Máy tính gia khang - SDT 0362102648'),
           StringStruct('OriginalFilename', 'PDF_to_Word.exe'),
           StringStruct('ProductName', 'PDF sang Word'),
-          StringStruct('ProductVersion', '1.2.0.0')
+          StringStruct('ProductVersion', '1.2.1.0')
         ]
       )
     ]),
